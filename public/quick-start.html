@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PickleCall — Beginner Setup Slideshow &amp; PDF Guide</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #07101f;
+      --card: #0f1b33;
+      --card-alt: #162647;
+      --border: #283e66;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --volt: #bef264;
+      --green: #22c55e;
+      --red: #ef4444;
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .deck-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: rgba(7, 16, 31, 0.95);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .deck-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .deck-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-volt {
+      background: var(--volt);
+      color: #091202;
+      border-color: var(--volt);
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1020px;
+      min-height: 540px;
+      background: linear-gradient(145deg, #0d182e 0%, #091224 100%);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 34px 38px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+      position: relative;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .step-pill {
+      background: rgba(190, 242, 100, 0.16);
+      color: var(--volt);
+      border: 1px solid rgba(190, 242, 100, 0.45);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .slide-num {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .slide h1 {
+      font-size: 2rem;
+      line-height: 1.18;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    .slide-lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: center;
+      flex: 1;
+    }
+
+    @media (max-width: 820px) {
+      .slide { padding: 22px 20px; min-height: auto; }
+      .slide h1 { font-size: 1.48rem; }
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .step-list li {
+      background: rgba(22, 38, 71, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 15px;
+      font-size: 0.97rem;
+      line-height: 1.45;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .num-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--volt);
+      color: #081002;
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .visual-box {
+      background: #060c18;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .visual-box svg {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+    }
+
+    .tip-bar {
+      margin-top: 18px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      color: #bae6fd;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #334155;
+      border: none;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: var(--volt);
+      transform: scale(1.2);
+    }
+
+    /* PRINT / PDF MODE: Renders all 7 slides cleanly, 1 slide per landscape page */
+    @page {
+      size: 11in 6.1875in;
+      margin: 0;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #07101f !important;
+        display: block;
+      }
+      .deck-header, .controls {
+        display: none !important;
+      }
+      .stage {
+        padding: 0 !important;
+        display: block !important;
+      }
+      .slide {
+        display: flex !important;
+        width: 11in !important;
+        height: 6.1875in !important;
+        max-width: none !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0.34in 0.48in !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide h1 { font-size: 1.78rem !important; margin-bottom: 8px !important; }
+      .slide-lead { font-size: 0.98rem !important; margin-bottom: 14px !important; }
+      .step-list { gap: 9px !important; }
+      .step-list li { padding: 10px 13px !important; font-size: 0.91rem !important; }
+      .tip-bar { margin-top: 10px !important; padding: 8px 13px !important; font-size: 0.84rem !important; }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .two-col {
+        grid-template-columns: 1.12fr 0.88fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-header">
+    <div class="deck-brand">
+      <img src="./icon.svg" alt="PickleCall" style="width:32px;height:32px;border-radius:8px;" />
+      <span>PickleCall — Easy Beginner Guide</span>
+    </div>
+    <div class="deck-actions">
+      <a class="btn btn-volt" href="./PickleCall-Beginner-Guide.pdf" download>⬇ Download PDF Guide</a>
+      <button class="btn" onclick="window.print()">🖨️ Print Cards</button>
+      <a class="btn" href="./index.html">🏓 Back to Referee App</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- SLIDE 1: WELCOME -->
+    <section class="slide active">
+      <div>
+        <div class="slide-top">
+          <span class="step-pill">Quick-Start Overview</span>
+          <span class="slide-num">Slide 1 of 7</span>
+        </div>
+        <h1>Your Automatic Pickleball "IN or OUT" Referee</h1>
+        <p class="slide-lead">
+          No tech skills needed! Set up a phone in <strong>60 seconds</strong>, and PickleCall watches the court lines and calls <strong>"IN!"</strong> or <strong>"OUT!"</strong> out loud so players never have to argue.
+        </p>
+        <div class="two-col">
+          <ul class="step-list">
+            <li>
+              <span class="num-circle">1</span>
+              <div><strong>Mount your phone high</strong> behind the baseline (clipped to the fence or on a tall tripod stand).</div>
+            </li>
+            <li>
+              <span class="num-circle">2</span>
+              <div><strong>Drag 4 yellow dots</strong> on screen onto the 4 corners of your court lines.</div>
+            </li>
+            <li>
+              <span class="num-circle">3</span>
+              <div><strong>Turn volume UP &amp; play!</strong> Instant voice calls, slow-motion zoom replays, and open-play score calling.</div>
+            </li>
+          </ul>
+          <div class="visual-box">
+            <svg viewBox="0 0 360 230" fill="none">
+              <rect width="360" height="230" rx="14" fill="#0b172e"/>
+              <!-- Court -->
+              <polygon points="70,195 290,195 250,75 110,75" fill="#1e3a8a" stroke="#f8fafc" stroke-width="3"/>
+              <line x1="94" y1="123" x2="266" y2="123" stroke="#fbbf24" stroke-width="2.5"/>
+              <line x1="180" y1="123" x2="180" y2="195" stroke="#f8fafc" stroke-width="2"/>
+              <!-- Tripod + Phone -->
+              <line x1="180" y1="185" x2="162" y2="222" stroke="#94a3b8" stroke-width="3"/>
+              <line x1="180" y1="185" x2="198" y2="222" stroke="#94a3b8" stroke-width="3"/>
+              <line x1="180" y1="185" x2="180" y2="224" stroke="#94a3b8" stroke-width="3"/>
+              <rect x="166" y="166" width="28" height="18" rx="4" fill="#0f172a" stroke="#bef264" stroke-width="2.5"/>
+              <!-- Ball Bounce -->
+              <path d="M135 45 Q 195 105 225 193 Q 252 135 280 105" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 4"/>
+              <circle cx="225" cy="193" r="8" fill="#d9f99d" stroke="#84cc16" stroke-width="2"/>
+              <!-- Speech Bubble -->
+              <rect x="205" y="34" width="128" height="36" rx="10" fill="#22c55e"/>
+              <text x="269" y="57" fill="#041208" font-size="16" font-weight="900" text-anchor="middle">🔊 "IN! CLIP"</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="tip-bar">
+        💡 <strong>Works on any phone or tablet:</strong> Open <strong>fanning-fan.github.io/picklecall-referee</strong> and tap <strong>Install PWA</strong> to save it to your home screen.
+      </div>
+    </section>
+
+    <!-- SLIDE 2: STEP 1 - PHONE PLACEMENT -->
+    <section class="slide">
+      <div>
+        <div class="slide-top">
+          <span class="step-pill">Step 1 · Mounting</span>
+          <span class="slide-num">Slide 2 of 7</span>
+        </div>
+        <h1>Where to Put Your Phone (1 Phone vs. 2 Phones)</h1>
+        <p class="slide-lead">
+          Height is the secret to accuracy! Looking down from above head height stops players' bodies from blocking the lines.
+        </p>
+        <div class="two-col">
+          <ul class="step-list">
+            <li>
+              <span class="num-circle">A</span>
+              <div><strong>1-Phone Setup (Watches Your Half-Court):</strong> Clip 1 phone to the back fence or a tall stand <strong>8 to 10 ft high (2.5–3 m)</strong>, centered <strong>6 ft behind the baseline</strong>, tilted slightly down.</div>
+            </li>
+            <li>
+              <span class="num-circle">B</span>
+              <div><strong>2-Phone Setup (Full-Court Pro Accuracy):</strong> Put <strong>Phone 1 behind the South baseline</strong> and <strong>Phone 2 behind the North baseline</strong>. Each phone watches its own half closely!</div>
+            </li>
+            <li>
+              <span class="num-circle">✕</span>
+              <div><strong>Avoid low chairs or net posts:</strong> At eye/chair level, a ball flying through the air looks like it touched the line. Always mount high!</div>
+            </li>
+          </ul>
+          <div class="visual-box">
+            <svg viewBox="0 0 360 230" fill="none">
+              <rect width="360" height="230" rx="14" fill="#0b172e"/>
+              <!-- Top-down court -->
+              <rect x="75" y="45" width="210" height="140" fill="#1e3a8a" stroke="#f8fafc" stroke-width="2.5"/>
+              <line x1="150" y1="45" x2="150" y2="185" stroke="#fbbf24" stroke-width="2"/>
+              <line x1="210" y1="45" x2="210" y2="185" stroke="#fbbf24" stroke-width="2"/>
+              <line x1="180" y1="35" x2="180" y2="195" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 3"/>
+              <!-- Cam A -->
+              <circle cx="36" cy="115" r="22" fill="#bef264"/>
+              <text x="36" y="119" fill="#081202" font-size="11" font-weight="900" text-anchor="middle">CAM 1</text>
+              <path d="M58 115 L75 52 M58 115 L75 178" stroke="#bef264" stroke-width="2" stroke-dasharray="4 3"/>
+              <!-- Cam B -->
+              <circle cx="324" cy="115" r="22" fill="#38bdf8"/>
+              <text x="324" y="119" fill="#04131f" font-size="11" font-weight="900" text-anchor="middle">CAM 2</text>
+              <path d="M302 115 L285 52 M302 115 L285 178" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>
+              <text x="180" y="24" fill="#cbd5e1" font-size="12" font-weight="700" text-anchor="middle">8–10 FT HIGH · 6 FT BEHIND BASELINES</text>
+              <text x="180" y="214" fill="#bef264" font-size="12" font-weight="700" text-anchor="middle">1 Phone = 1 Half · 2 Phones = Full 44ft Court</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="tip-bar">
+        💡 <strong>Camera Tip:</strong> Use your phone's normal <strong>1× lens</strong> (not 0.5× ultra-wide) so the court lines stay crisp and sharp.
+      </div>
+    </section>
+
+    <!-- SLIDE 3: STEP 2 - 4 YELLOW DOTS -->
+    <section class="slide">
+      <div>
+        <div class="slide-top">
+          <span class="step-pill">Step 2 · 20-Second Alignment</span>
+          <span class="slide-num">Slide 3 of 7</span>
+        </div>
+        <h1>Drag the 4 Yellow Dots onto the Court Corners</h1>
+        <p class="slide-lead">
+          This teaches the phone exactly where your painted court lines are. You only do this once when you mount the phone!
+        </p>
+        <div class="two-col">
+          <ul class="step-list">
+            <li>
+              <span class="num-circle">1</span>
+              <div>Tap <strong>📷 Start 60fps Camera</strong> at the top-left of the app.</div>
+            </li>
+            <li>
+              <span class="num-circle">2</span>
+              <div>Touch and drag the <strong>4 numbered yellow dots</strong> onto your half-court corners:<br/>
+                • <strong>Dots 1 &amp; 2:</strong> Bottom-Left &amp; Bottom-Right <strong>Baseline corners</strong><br/>
+                • <strong>Dots 3 &amp; 4:</strong> Top-Right &amp; Top-Left <strong>Kitchen line corners</strong></div>
+            </li>
+            <li>
+              <span class="num-circle">3</span>
+              <div>Once the white &amp; gold lines on screen match your real court lines, tap <strong>📌 Edit 4 Court Pins</strong> so it says <strong>LOCKED</strong>.</div>
+            </li>
+          </ul>
+          <div class="visual-box">
+            <svg viewBox="0 0 360 230" fill="none">
+              <rect width="360" height="230" rx="14" fill="#07101f"/>
+              <!-- Perspective half court -->
+              <polygon points="56,188 304,188 262,78 98,78" fill="#1e3a8a" fill-opacity="0.6" stroke="#f8fafc" stroke-width="3"/>
+              <line x1="98" y1="78" x2="262" y2="78" stroke="#fbbf24" stroke-width="3.5"/>
+              <line x1="180" y1="78" x2="180" y2="188" stroke="#f8fafc" stroke-width="2"/>
+              <!-- 4 Yellow Pins -->
+              <circle cx="56" cy="188" r="13" fill="#bef264" stroke="#07101f" stroke-width="2.5"/>
+              <text x="56" y="192" fill="#07101f" font-size="12" font-weight="900" text-anchor="middle">1</text>
+              <circle cx="304" cy="188" r="13" fill="#bef264" stroke="#07101f" stroke-width="2.5"/>
+              <text x="304" y="192" fill="#07101f" font-size="12" font-weight="900" text-anchor="middle">2</text>
+              <circle cx="262" cy="78" r="13" fill="#bef264" stroke="#07101f" stroke-width="2.5"/>
+              <text x="262" y="82" fill="#07101f" font-size="12" font-weight="900" text-anchor="middle">3</text>
+              <circle cx="98" cy="78" r="13" fill="#bef264" stroke="#07101f" stroke-width="2.5"/>
+              <text x="98" y="82" fill="#07101f" font-size="12" font-weight="900" text-anchor="middle">4</text>
+              <text x="180" y="216" fill="#cbd5e1" font-size="12" font-weight="700" text-anchor="middle">1 &amp; 2 = Baseline Corners · 3 &amp; 4 = Kitchen Corners</text>
+              <text x="180" y="42" fill="#fbbf24" font-size="12" font-weight="800" text-anchor="middle">KITCHEN LINE (NVZ)</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="tip-bar">
+        🔍 <strong>Built-in Magnifier:</strong> While your finger drags a yellow dot, a 4× zoom circle pops up automatically so you can drop it right on the outer edge of the paint!
+      </div>
+    </section>
+
+    <!-- SLIDE 4: STEP 3 - BALL COLOR & LIVE PLAY -->
+    <section class="slide">
+      <div>
+        <div class="slide-top">
+          <span class="step-pill">Step 3 · Start Playing</span>
+          <span class="slide-num">Slide 4 of 7</span>
+        </div>
+        <h1>Pick Your Ball Color &amp; Listen for the Calls!</h1>
+        <p class="slide-lead">
+          Once your 4 pins are locked, PickleCall tracks the moving ball automatically and ignores painted yellow lines.
+        </p>
+        <div class="two-col">
+          <ul class="step-list">
+            <li>
+              <span class="num-circle">1</span>
+              <div>Choose your ball color under <strong>Ball Color</strong>: <strong>🟡 Yellow/Volt</strong>, <strong>🟠 Orange</strong>, <strong>🩷 Pink</strong>, or <strong>⚪ White</strong>.</div>
+            </li>
+            <li>
+              <span class="num-circle">2</span>
+              <div><em>Playing indoors under warm/dim lights?</em> Hold a ball in front of the camera, tap <strong>🎯 Tap-to-Sample Ball</strong>, and tap the ball on screen once!</div>
+            </li>
+            <li>
+              <span class="num-circle">3</span>
+              <div><strong>Green Banner + Chime = IN!</strong> (even if the edge of the ball barely clips the line).<br/>
+              <strong>Red Banner + Horn = OUT!</strong> (speaks how many cm/mm it missed by).</div>
+            </li>
+          </ul>
+          <div class="visual-box" style="gap:12px;">
+            <div style="width:100%;padding:14px;border-radius:12px;background:rgba(34,197,94,0.22);border:2px solid #22c55e;">
+              <div style="font-size:0.72rem;color:#bbf7d0;font-weight:700;">99.1% CONFIDENCE</div>
+              <div style="font-size:1.45rem;font-weight:900;color:#4ade80;">IN — BASELINE CLIP</div>
+              <div style="font-size:0.8rem;color:#e2e8f0;">🔊 "In! Line clip on South Baseline."</div>
+            </div>
+            <div style="width:100%;padding:14px;border-radius:12px;background:rgba(239,68,68,0.22);border:2px solid #ef4444;">
+              <div style="font-size:0.72rem;color:#fecaca;font-weight:700;">99.8% CONFIDENCE</div>
+              <div style="font-size:1.45rem;font-weight:900;color:#f87171;">OUT — LONG (4.5 cm)</div>
+              <div style="font-size:0.8rem;color:#e2e8f0;">🔊 "Out! Long by 4.5 centimeters."</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tip-bar">
+        🔊 <strong>Noisy Open-Play Courts?</strong> Pair your phone (or a bench phone) to any small Bluetooth speaker by the net post so all 4 players hear every call clearly.
+      </div>
+    </section>
+
+    <!-- SLIDE 5: OPTIONAL 2-PHONE ROOM SYNC -->
+    <section class="slide">
+      <div>
+        <div class="slide-top">
+          <span class="step-pill">Optional · Full-Court Sync</span>
+          <span class="slide-num">Slide 5 of 7</span>
+        </div>
+        <h1>How to Link 2 Phones Together (Plus a Bench Speaker)</h1>
+        <p class="slide-lead">
+          Want both ends of the court covered at the same time? Connect 2 phones in 15 seconds with a 4-letter Room Code!
+        </p>
+        <div class="two-col">
+          <ul class="step-list">
+            <li>
+              <span class="num-circle">1</span>
+              <div>On <strong>Phone 1 (South end)</strong>, tap <strong>📡 1/2-Cam Sync</strong> on the bottom bar and tap <strong>➕ Create New Court Room</strong> (example code: <strong>PK-4829</strong>).</div>
+            </li>
+            <li>
+              <span class="num-circle">2</span>
+              <div>On <strong>Phone 2 (North end)</strong>, open <strong>📡 1/2-Cam Sync</strong>, switch Role to <strong>📱 Camera B — North Baseline</strong>, enter <strong>PK-4829</strong>, and tap <strong>🔗 Join Room</strong>.</div>
+            </li>
+            <li>
+              <span class="num-circle">3</span>
+              <div><em>Bonus Bench Display:</em> A 3rd phone/tablet by the net can join the same code as <strong>🔊 Referee Display &amp; Speaker</strong> so you never have to walk behind the fence!</div>
+            </li>
+          </ul>
+          <div class="visual-box">
+            <svg viewBox="0 0 360 230" fill="none">
+              <rect width="360" height="230" rx="14" fill="#0b172e"/>
+              <rect x="115" y="18" width="130" height="44" rx="10" fill="#162647" stroke="#bef264" stroke-width="2"/>
+              <text x="180" y="36" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle">ROOM CODE</text>
+              <text x="180" y="54" fill="#bef264" font-size="16" font-weight="900" text-anchor="middle">PK - 4829</text>
+              <!-- 3 Devices -->
+              <rect x="20" y="125" width="95" height="76" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <text x="67" y="154" fill="#38bdf8" font-size="12" font-weight="800" text-anchor="middle">📱 Phone 1</text>
+              <text x="67" y="174" fill="#cbd5e1" font-size="11" text-anchor="middle">South Baseline</text>
+
+              <rect x="132" y="125" width="96" height="76" rx="10" fill="#0f172a" stroke="#bef264" stroke-width="2"/>
+              <text x="180" y="154" fill="#bef264" font-size="11" font-weight="800" text-anchor="middle">🔊 Speaker</text>
+              <text x="180" y="174" fill="#cbd5e1" font-size="11" text-anchor="middle">Net Scoreboard</text>
+
+              <rect x="245" y="125" width="95" height="76" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <text x="292" y="154" fill="#38bdf8" font-size="12" font-weight="800" text-anchor="middle">📱 Phone 2</text>
+              <text x="292" y="174" fill="#cbd5e1" font-size="11" text-anchor="middle">North Baseline</text>
+
+              <line x1="150" y1="62" x2="67" y2="125" stroke="#bef264" stroke-width="2"/>
+              <line x1="180" y1="62" x2="180" y2="125" stroke="#bef264" stroke-width="2"/>
+              <line x1="210" y1="62" x2="292" y2="125" stroke="#bef264" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="tip-bar">
+        🛡️ <strong>Smart Volley Filter:</strong> When 2 phones see the ball together, they know its real 3D height—so a player hitting a ball in the air out-of-bounds won't trigger a false bounce call!
+      </div>
+    </section>
+
+    <!-- SLIDE 6: SCORE CALLING, SERVES & HAWK-EYE REPLAY -->
+    <section class="slide">
+      <div>
+        <div class="slide-top">
+          <span class="step-pill">During the Game</span>
+          <span class="slide-num">Slide 6 of 7</span>
+        </div>
+        <h1>Calling the Score, Serve Faults &amp; Close-Call Replays</h1>
+        <p class="slide-lead">
+          Everything you need to run a smooth open-play game sits right on the main screen:
+        </p>
+        <div class="two-col">
+          <ul class="step-list">
+            <li>
+              <span class="num-circle">📢</span>
+              <div><strong>Open-Play Score Caller (0 - 0 - 2):</strong> Tap <strong>+1 Pt</strong> when servers win, <strong>2nd Srv / Out</strong> when they lose (auto handles Side Out!), and <strong>📢 Call</strong> to speak the score aloud.</div>
+            </li>
+            <li>
+              <span class="num-circle">↗️</span>
+              <div><strong>Checking Serves (Kitchen Line = FAULT):</strong> Switch <strong>Active Rule</strong> to a <strong>Serve</strong> option to verify serves—touching the Kitchen line on a serve calls <strong>FAULT!</strong></div>
+            </li>
+            <li>
+              <span class="num-circle">🔬</span>
+              <div><strong>Super Close Shot?</strong> Tap <strong>📐 Hawk-Eye Close-Up</strong> to see a 10× zoom of the ball on the 2-inch line + 6 slow-mo frames, or tap <strong>↩ Overrule</strong> if players agree to flip a call.</div>
+            </li>
+          </ul>
+          <div class="visual-box">
+            <svg viewBox="0 0 360 230" fill="none">
+              <rect width="360" height="230" rx="14" fill="#061124"/>
+              <!-- Court vs Out -->
+              <rect x="20" y="20" width="175" height="190" fill="#1e3a8a" fill-opacity="0.6"/>
+              <rect x="195" y="20" width="145" height="190" fill="#14532d" fill-opacity="0.45"/>
+              <!-- 2 inch white line -->
+              <rect x="145" y="20" width="50" height="190" fill="#f8fafc"/>
+              <text x="170" y="42" fill="#0f172a" font-size="11" font-weight="900" text-anchor="middle">2" LINE</text>
+              <text x="82" y="42" fill="#e2e8f0" font-size="11" font-weight="800" text-anchor="middle">← COURT (IN)</text>
+              <text x="268" y="42" fill="#fca5a5" font-size="11" font-weight="800" text-anchor="middle">OUT →</text>
+              <!-- Ball silhouette + Green contact patch clipping line -->
+              <circle cx="204" cy="112" r="46" stroke="#d9f99d" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="5 4"/>
+              <circle cx="204" cy="112" r="20" fill="#22c55e" fill-opacity="0.88" stroke="#ffffff" stroke-width="2.5"/>
+              <rect x="46" y="182" width="268" height="24" rx="6" fill="#061124" fill-opacity="0.92" stroke="#283e66"/>
+              <text x="180" y="198" fill="#bef264" font-size="11.5" font-weight="800" text-anchor="middle">10× HAWK-EYE VIEW: +8mm LINE CLIP = IN!</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="tip-bar">
+        🤖 <strong>AI Video Referee:</strong> On a razor-close shot, tap <strong>🤖 AI Challenge Review</strong> and the AI Referee inspects the impact photo and explains the official USA Pickleball ruling!
+      </div>
+    </section>
+
+    <!-- SLIDE 7: 30-SECOND COURT BAG CHEAT SHEET -->
+    <section class="slide">
+      <div>
+        <div class="slide-top">
+          <span class="step-pill">Printable Cheat Sheet</span>
+          <span class="slide-num">Slide 7 of 7</span>
+        </div>
+        <h1>30-Second Court Setup Checklist</h1>
+        <p class="slide-lead">
+          Keep this card in your pickleball bag—anyone in your open-play group can set it up in half a minute:
+        </p>
+        <div class="two-col">
+          <ul class="step-list">
+            <li>
+              <span class="num-circle">✓</span>
+              <div><strong>1. Clip High &amp; Wipe Lens:</strong> Mount phone <strong>8–10 ft high</strong> centered behind the baseline. Quick-wipe the camera lens so there's no smudge.</div>
+            </li>
+            <li>
+              <span class="num-circle">✓</span>
+              <div><strong>2. Open App &amp; Start Camera:</strong> Go to <strong>fanning-fan.github.io/picklecall-referee</strong> → tap <strong>📷 Start 60fps Camera</strong>.</div>
+            </li>
+            <li>
+              <span class="num-circle">✓</span>
+              <div><strong>3. Align 4 Dots &amp; Lock:</strong> Drag Dots <strong>1 &amp; 2</strong> to Baseline corners, Dots <strong>3 &amp; 4</strong> to Kitchen corners → tap <strong>📌 Edit 4 Court Pins (LOCKED)</strong>.</div>
+            </li>
+            <li>
+              <span class="num-circle">✓</span>
+              <div><strong>4. Pick Ball Color &amp; Volume Up:</strong> Select Yellow/Orange/Pink ball, turn <strong>🔊 Voice ON</strong>, and start your game!</div>
+            </li>
+          </ul>
+          <div class="visual-box" style="text-align:center;padding:24px;gap:10px;">
+            <img src="./icon.svg" alt="PickleCall" style="width:74px;height:74px;border-radius:18px;" />
+            <div style="font-size:1.25rem;font-weight:900;color:#bef264;">fanning-fan.github.io/picklecall-referee</div>
+            <div style="font-size:0.86rem;color:#cbd5e1;line-height:1.5;">
+              Works on Android, iPhone, iPad &amp; Laptops.<br/>
+              Tap <strong>⚡ Sim Shot</strong> anytime to test the voice calls before your match starts!
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tip-bar">
+        🔋 <strong>Long Open-Play Session Tip:</strong> Bring a small pocket power bank if you're recording 60fps video for 2+ hours straight!
+      </div>
+    </section>
+
+    <div class="controls">
+      <button class="btn" id="prevBtn">← Previous</button>
+      <div class="dots" id="dotsWrap"></div>
+      <button class="btn btn-volt" id="nextBtn">Next Slide →</button>
+    </div>
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const dotsWrap = document.getElementById("dotsWrap");
+    let idx = 0;
+
+    slides.forEach((_, i) => {
+      const d = document.createElement("button");
+      d.className = "dot" + (i === 0 ? " active" : "");
+      d.setAttribute("aria-label", "Slide " + (i + 1));
+      d.addEventListener("click", () => showSlide(i));
+      dotsWrap.appendChild(d);
+    });
+
+    function showSlide(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle("active", i === idx));
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => showSlide(idx - 1));
+    document.getElementById("nextBtn").addEventListener("click", () => showSlide(idx + 1));
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") showSlide(idx + 1);
+      if (e.key === "ArrowLeft") showSlide(idx - 1);
+    });
+
+    // Touch swipe support for phones
+    let touchStartX = 0;
+    document.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 45) showSlide(dx < 0 ? idx + 1 : idx - 1);
+    }, { passive: true });
+  </script>
+</body>
+</html>

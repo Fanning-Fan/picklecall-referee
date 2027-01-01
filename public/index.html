@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#07101f" />
+  <meta name="description" content="PickleCall — 60fps Pickleball IN/OUT Line-Calling Referee, Homography Ball Tracker & Dual-Camera Stereo Sync PWA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PickleCall — Hawkeye IN/OUT Referee PWA</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="./icon.svg" alt="PickleCall" class="brand-icon" />
+        <div>
+          <div class="brand-title">
+            PickleCall <span class="badge-volt">Hawkeye Referee</span>
+          </div>
+          <div style="font-size:0.74rem;color:var(--text-muted);" id="subtitleStatus">
+            Sub-Frame Bounce Homography &amp; Dual-Camera 3D Line Caller
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="pill">FPS: <strong id="hudFps">--</strong></span>
+        <span class="pill">Precision: <strong id="hudPrecision">±12 mm</strong></span>
+        <span class="badge-cyan" id="roomBadge">Standalone (1-Cam)</span>
+        <a class="btn btn-sm" href="./quick-start.html" style="text-decoration:none;">📖 Easy Guide &amp; PDF</a>
+        <button class="btn btn-sm" id="voiceToggleBtn" title="Toggle Spoken Referee Voice & Buzzer">🔊 Voice ON</button>
+        <button class="btn btn-volt btn-sm" id="installPwaBtn" style="display:none;">⬇ Install PWA</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- GIANT INSTANT CALL BANNER (Visible across live play) -->
+    <div class="call-banner" id="liveCallBanner">
+      <div>
+        <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);" id="callSourceTag">
+          READY FOR SERVE OR RALLY
+        </div>
+        <div class="call-verdict-word" id="callVerdictWord">CALIBRATE &amp; TRACK</div>
+        <div class="call-meta" id="callVerdictMeta">
+          Align 4 court corners (or launch Physics Rally Demo) — calls announce automatically via voice &amp; tone.
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-cyan btn-sm" id="inspectHawkeyeBtn">📐 Hawk-Eye Close-Up</button>
+        <button class="btn btn-sm" id="aiChallengeBtn">🤖 AI Challenge Review</button>
+        <button class="btn btn-sm" id="overruleCallBtn" style="display:none;">↩ Overrule</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: LIVE CAMERA & REFEREE -->
+    <section id="tab-live" class="tab-panel active">
+      <div class="referee-grid">
+        <!-- LEFT: Camera / Calibration / Simulator Stage -->
+        <div class="card">
+          <div class="stage-toolbar">
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button class="btn btn-volt btn-sm" id="startCameraBtn">📷 Start 60fps Camera</button>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                🎞️ Test Video Clip
+                <input type="file" id="videoFileInput" accept="video/*" style="display:none;" />
+              </label>
+              <button class="btn btn-cyan btn-sm" id="simRallyBtn">⚡ Sim Shot (Test Line Call)</button>
+              <select id="simScenarioSelect" class="select" aria-label="Simulation Shot Type">
+                <option value="baseline_clip_in">Sim: Baseline 6mm Outer Clip (IN)</option>
+                <option value="baseline_out_long">Sim: Baseline Long by 4.5cm (OUT)</option>
+                <option value="sideline_paint">Sim: Sideline Paint Touch (IN)</option>
+                <option value="serve_kitchen_fault">Sim: Serve Touches Kitchen Line (FAULT)</option>
+                <option value="razor_close_review">Sim: Razor-Close ±4mm Margin (REVIEW)</option>
+                <option value="random_rally">Sim: Continuous Live Open-Play Rally</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn btn-sm" id="editCalibPinsBtn">📌 Edit 4 Court Pins (ON)</button>
+            </div>
+          </div>
+
+          <div class="video-stage-wrap" id="videoStageWrap">
+            <video id="cameraVideo" playsinline muted></video>
+            <canvas id="overlayCanvas" width="1280" height="720"></canvas>
+            <canvas id="loupeCanvas" class="loupe-canvas" width="140" height="140"></canvas>
+
+            <div class="stage-hud">
+              <span class="hud-tag" id="stageStatusTag">Mode: Physics Sim / Ready for Camera</span>
+              <span class="hud-tag" id="ballLockTag">Ball: Optic Yellow · Kalman Ready</span>
+            </div>
+          </div>
+
+          <!-- Calibration Zone & Ball Color Tuning -->
+          <div class="controls-strip">
+            <label style="font-size:0.77rem;color:var(--text-muted);font-weight:600;">4-Pin Zone:</label>
+            <select id="calibPresetSelect" class="select">
+              <option value="south_half">Cam A: South Baseline → South Kitchen Line (20×15 ft)</option>
+              <option value="north_half">Cam B: North Baseline → North Kitchen Line (20×15 ft)</option>
+              <option value="full_court">High Mount: Full Court 4 Outer Corners (20×44 ft)</option>
+              <option value="south_right_box">Precision: South-East Service Box (10×15 ft)</option>
+              <option value="home_test">Home Condo Test: 2m × 3m Floor Tape Box</option>
+            </select>
+
+            <button class="btn btn-sm" id="resetPinsBtn">↺ Reset Pins</button>
+
+            <span style="margin-left:auto;font-size:0.77rem;color:var(--text-muted);font-weight:600;">Ball Color:</span>
+            <select id="ballColorPreset" class="select">
+              <option value="optic_yellow">🟡 Optic Yellow / Volt</option>
+              <option value="neon_orange">🟠 Neon Orange</option>
+              <option value="hot_pink">🩷 Hot Pink</option>
+              <option value="white">⚪ Indoor White</option>
+            </select>
+            <button class="btn btn-sm" id="sampleBallColorBtn" title="Tap the pickleball in the video frame to auto-calibrate HSV under current lighting">🎯 Tap-to-Sample Ball</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: Open Play Rule Dictator & Recent Calls -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="card-title">
+              <span>⚖️ Open Play Referee &amp; Score Dictator</span>
+            </div>
+
+            <div class="form-row">
+              <label for="playModeSelect">Active Line-Calling Rule</label>
+              <select id="playModeSelect" class="select">
+                <option value="rally">🏓 Rally Play — Full Court (All Outer Lines IN)</option>
+                <option value="half_south">🎯 South Half-Court Only (Cam A Zone)</option>
+                <option value="half_north">🎯 North Half-Court Only (Cam B Zone)</option>
+                <option value="serve_s_right_to_n">↗️ Serve: South-Right (Even) → North-Left (Kitchen=FAULT)</option>
+                <option value="serve_s_left_to_n">↖️ Serve: South-Left (Odd) → North-Right (Kitchen=FAULT)</option>
+                <option value="serve_n_right_to_s">↙️ Serve: North-Right (Even) → South-Right (Kitchen=FAULT)</option>
+                <option value="serve_n_left_to_s">↘️ Serve: North-Left (Odd) → South-Left (Kitchen=FAULT)</option>
+              </select>
+            </div>
+
+            <!-- Open Play Doubles Score Caller -->
+            <div class="score-box">
+              <div>
+                <div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase;">Open Play Score</div>
+                <div class="score-digits" id="scoreDisplay">0 - 0 - 2</div>
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+                <button class="btn btn-green btn-sm" id="scorePointBtn">+1 Pt</button>
+                <button class="btn btn-sm" id="scoreSideOutBtn">2nd Srv / Out</button>
+                <button class="btn btn-cyan btn-sm" id="announceScoreBtn" title="Dictate score out loud">📢 Call</button>
+                <button class="btn btn-sm" id="resetScoreBtn">0-0-2</button>
+              </div>
+            </div>
+
+            <div class="form-row" style="margin-bottom:0;">
+              <label for="contactPatchSlider">
+                Ball Compression Contact Radius: <strong id="contactPatchLabel" style="color:var(--volt);">14 mm</strong>
+                <span style="font-weight:400;">(Dura/X-40 hardcourt footprint)</span>
+              </label>
+              <input type="range" id="contactPatchSlider" min="8" max="22" value="14" />
+            </div>
+          </div>
+
+          <!-- Live Call Log -->
+          <div class="card">
+            <div class="card-title">
+              <span>📋 Official Line Call Log</span>
+              <button class="btn btn-sm" id="clearCallsBtn">Clear</button>
+            </div>
+            <div class="call-list" id="callHistoryList">
+              <div style="font-size:0.8rem;color:var(--text-muted);text-align:center;padding:18px 8px;">
+                No bounces recorded yet. Start the camera or tap <strong>⚡ Sim Shot</strong> to test line adjudication!
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HAWK-EYE MINI-MAP & SLOW-MO REPLAY -->
+    <section id="tab-hawkeye" class="tab-panel">
+      <div class="hawkeye-grid">
+        <div class="card">
+          <div class="card-title">
+            <span>🔬 10× Hawk-Eye Line Contact Macro</span>
+            <span class="badge-volt" id="macroCallBadge">WAITING</span>
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">
+            Shows the exact <strong>50.8 mm (2-inch) painted line</strong>, the ball's <strong>flattened impact patch</strong>, and the <strong>±1σ homography/stereo uncertainty halo</strong>.
+          </p>
+          <canvas id="macroHawkeyeCanvas" class="canvas-box" width="600" height="340"></canvas>
+
+          <div style="margin-top:12px;padding:11px;background:var(--bg-deep);border:1px solid var(--border);border-radius:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:0.84rem;color:var(--cyan);">🤖 AI Video Challenge Referee Ruling</strong>
+              <button class="btn btn-cyan btn-sm" id="runAiReviewTabBtn">Run AI Review</button>
+            </div>
+            <div style="font-size:0.81rem;color:#cbd5e1;" id="aiReviewOutput">
+              Select any close call and tap <strong>Run AI Review</strong> to send the impact snapshot + sub-frame homography telemetry to the Netlify serverless referee.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🗺️ Full 20×44 ft USA Pickleball Court Map</span>
+            <span style="font-size:0.75rem;color:var(--text-muted);" id="courtMapStats">0 Bounces</span>
+          </div>
+          <canvas id="courtMinimapCanvas" class="canvas-box" width="600" height="340"></canvas>
+
+          <div style="margin-top:12px;">
+            <div style="font-size:0.84rem;font-weight:700;margin-bottom:4px;">🎞️ Sub-Frame Bounce Replay Strip</div>
+            <div style="font-size:0.75rem;color:var(--text-muted);">
+              Rolling camera crops around the vertical velocity-reversal (`Δvy`) impact frame:
+            </div>
+            <div class="replay-strip" id="replayStripContainer">
+              <div style="font-size:0.78rem;color:var(--text-muted);padding:12px 0;">
+                Capture or simulate a bounce to view impact keyframes.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DUAL-CAMERA SYNC & BACKEND ROOM -->
+    <section id="tab-sync" class="tab-panel">
+      <div class="hawkeye-grid">
+        <div class="card">
+          <div class="card-title">
+            <span>📡 Multi-Device Court Room (Netlify Backend)</span>
+            <span class="badge-cyan" id="syncClockOffsetBadge">Clock Δt: 0 ms</span>
+          </div>
+          <p style="font-size:0.81rem;color:var(--text-muted);margin-bottom:12px;">
+            Link <strong>2 phones</strong> (Camera A + Camera B) for <strong>3D Stereo Ray Triangulation</strong>, plus an optional <strong>Court-Side Speaker/Scoreboard tablet</strong>. Our serverless backend synchronizes device clocks and rejects mid-air volleys automatically!
+          </p>
+
+          <div class="form-row">
+            <label for="deviceRoleSelect">This Device's Court Role</label>
+            <select id="deviceRoleSelect" class="select">
+              <option value="cam-a">📱 Camera A — South Baseline (Elevated 2.2–3.5m)</option>
+              <option value="cam-b">📱 Camera B — North Baseline / 90° Corner (Elevated 2.2–3.5m)</option>
+              <option value="umpire-display">🔊 Referee Display &amp; Open-Play Voice Announcer Only</option>
+            </select>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+            <div class="form-row" style="margin-bottom:0;">
+              <label for="camPoseX">Cam X (m, 3.05=center)</label>
+              <input type="number" id="camPoseX" class="input" step="0.1" value="3.05" />
+            </div>
+            <div class="form-row" style="margin-bottom:0;">
+              <label for="camPoseY">Cam Y (m, -2.0=behind S)</label>
+              <input type="number" id="camPoseY" class="input" step="0.1" value="-2.0" />
+            </div>
+            <div class="form-row" style="margin-bottom:0;">
+              <label for="camPoseZ">Lens Height Z (m)</label>
+              <input type="number" id="camPoseZ" class="input" step="0.1" value="2.5" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button class="btn btn-volt" id="createRoomBtn">➕ Create New Court Room</button>
+            <input type="text" id="joinRoomInput" class="input" placeholder="Code e.g. PK-4829" style="width:150px;text-transform:uppercase;" />
+            <button class="btn btn-cyan" id="joinRoomBtn">🔗 Join Room</button>
+            <button class="btn btn-danger btn-sm" id="leaveRoomBtn" style="display:none;">Disconnect</button>
+          </div>
+
+          <div id="activeRoomBox" style="display:none;padding:12px;background:var(--bg-deep);border:1px solid var(--volt-strong);border-radius:11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <div style="font-size:0.72rem;color:var(--text-muted);">ACTIVE COURT ROOM CODE</div>
+                <div style="font-size:1.5rem;font-weight:900;color:var(--volt);letter-spacing:0.06em;" id="activeRoomCodeText">PK-0000</div>
+              </div>
+              <button class="btn btn-sm" id="copyRoomLinkBtn">📋 Copy Join Link</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📱 Connected Court Devices &amp; Stereo Verification</span>
+          </div>
+          <div id="connectedDevicesList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+            <div style="font-size:0.81rem;color:var(--text-muted);">
+              Not connected to a multi-device room yet. Running in fast on-device Single-Camera mode.
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:12px;">
+            <div style="font-size:0.84rem;font-weight:700;margin-bottom:6px;">🧪 Test Backend 3D Stereo Triangulation Live</div>
+            <p style="font-size:0.77rem;color:var(--text-muted);margin-bottom:10px;">
+              Once in a Room, send synthetic synchronized Camera A + Camera B rays to `/api/telemetry` to verify how 2 cameras eliminate height parallax and reject mid-air volleys:
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-green btn-sm" id="testStereoBounceBtn">⚡ Test 2-Cam True Line Clip (Z=3.7cm)</button>
+              <button class="btn btn-sm" id="testStereoVolleyBtn">🛡️ Test 2-Cam Mid-Air Volley Rejection (Z=55cm)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 1-CAM VS 2-CAM COURT SETUP BLUEPRINT -->
+    <section id="tab-setup" class="tab-panel">
+      <div class="card" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-color:var(--volt-strong);">
+        <div>
+          <div style="font-size:1rem;font-weight:800;color:var(--volt);">📖 First Time Using PickleCall? (Zero-Experience Guide)</div>
+          <div style="font-size:0.82rem;color:#cbd5e1;">Open the 7-slide visual walkthrough or download the printable PDF cheat sheet for your open-play group.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn btn-volt" href="./quick-start.html" style="text-decoration:none;">▶️ Open Visual Slideshow</a>
+          <a class="btn btn-cyan" href="./PickleCall-Beginner-Guide.pdf" download style="text-decoration:none;">⬇ Download PDF Guide</a>
+        </div>
+      </div>
+      <div class="guide-grid">
+        <div class="card">
+          <div class="card-title"><span>🎯 1 Camera vs. 2 Cameras — The Honest Physics Truth</span></div>
+          <p style="font-size:0.82rem;color:#cbd5e1;margin-bottom:10px;">
+            A single 2D camera maps a pixel to a <strong>3D ray</strong>, not a unique depth. If a camera is mounted low (eye level), a ball flying 25 cm <em>above</em> the baseline before landing out projects onto the exact same line pixels—and players' bodies block the far baseline ~40% of the time.
+          </p>
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Setup</th>
+                <th>Real Accuracy</th>
+                <th>Best Use Case</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1 Camera (High End-Mount, 2.5–3.8m high)</strong></td>
+                <td><strong>±1.5 – 2.5 cm</strong> on near half-court; ±4–6 cm on far baseline</td>
+                <td>Calling <strong>one contested end</strong> (near baseline + sidelines) or drilling/singles half-court.</td>
+              </tr>
+              <tr>
+                <td><strong>2 Cameras (North + South Elevated, Synced via Room)</strong></td>
+                <td><strong>±0.8 – 1.4 cm</strong> full court + <strong>Mid-Air Volley Rejection</strong></td>
+                <td><strong>Full-Court Open Play Refereeing</strong> without sacrificing accuracy on either baseline!</td>
+              </tr>
+              <tr>
+                <td><strong>2 Cameras at 90° Corner (Baseline + Sideline)</strong></td>
+                <td><strong>±0.5 – 0.9 cm</strong> (Tournament Hawk-Eye grade on that corner)</td>
+                <td>Money-match / tournament baseline adjudication where zero parallax error is mandatory.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>📐 Recommended 60-Second Court Rig Setup</span></div>
+          <ul style="font-size:0.82rem;color:#cbd5e1;padding-left:18px;display:flex;flex-direction:column;gap:8px;">
+            <li><strong>Height is King (2.4 m – 3.5 m / 8–11.5 ft):</strong> Use a fence clamp mount on the chain-link/acrylic court fence or a lightweight 2.6 m aluminum light-stand tripod <strong>1.8–2.5 m behind the baseline</strong> tilted ~32° downward. Higher angle = minimal height-parallax error and zero player occlusion!</li>
+            <li><strong>60 FPS + High Shutter Speed:</strong> A 65 km/h pickleball travels <strong>30 cm between frames at 30 fps</strong>, but PickleCall fits pre-bounce and post-bounce gravity parabolas across 60 fps frames to pinpoint the exact <em>inter-frame</em> bounce vertex! Good court lighting prevents motion-blur streaks.</li>
+            <li><strong>4-Tap Half-Court Calibration:</strong> Instead of trying to squeeze all 44 ft into one wide-angle lens (which wastes pixels), point <strong>Phone A</strong> at the South Half (`20×15 ft` Baseline-to-Kitchen) and <strong>Phone B</strong> at the North Half (`20×15 ft`), then join the same `PK-XXXX` Room Code!</li>
+            <li><strong>Bluetooth Court Speaker (Optional):</strong> Pair the phone or a 3rd bench phone (`Referee Display` role) to a small court-side Bluetooth speaker so `"OUT! Long by 4 centimeters"` and `"Zero, Zero, Two"` carry clearly over open-play chatter.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="tab-live">
+      <span class="nav-icon">🎥</span>
+      <span>Live Referee</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-hawkeye">
+      <span class="nav-icon">📐</span>
+      <span>Hawk-Eye &amp; Replay</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-sync">
+      <span class="nav-icon">📡</span>
+      <span>1/2-Cam Sync</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-setup">
+      <span class="nav-icon">📘</span>
+      <span>Court Setup</span>
+    </button>
+  </nav>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pickle-hawkeye-api",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2027-01-01",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ROOMS_KV",
+      "id": "02419849a27a4bf9a6be9bcfe15af59f"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  }
+}

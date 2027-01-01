@@ -1,0 +1,14 @@
+{
+  "name": "picklecall-hawkeye-pwa",
+  "version": "1.0.0",
+  "description": "Pickleball IN/OUT Line-Calling Referee & Dual-Camera Homography Ball-Tracking PWA",
+  "type": "module",
+  "scripts": {
+    "test": "node ./tests/verify-geometry.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@netlify/blobs": "^8.1.0",
+    "@netlify/functions": "^3.0.0"
+  }
+}
